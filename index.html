@@ -337,7 +337,9 @@ function renderPlayer(id){
   if(!info) return `<div class="empty">That player isn't in the database. <a class="link" href="#ranking">Back to ranking</a></div>`;
   if(!p) return `<h2>${esc(info.name)} ${ltag(id)}</h2><div class="empty">No games in this period.</div>`;
   const months=Object.entries(p.months).sort((a,b)=>a[0]<b[0]?-1:1).slice(-14);
-  const decks=Object.entries(p.decks).sort((a,b)=>b[1].g-a[1].g);
+  const pk=S.sort.player||"g", pv=v=>pk==="r"?v.w/v.g:pk==="w"?v.w:v.g;
+  const decks=Object.entries(p.decks).sort((a,b)=>pv(b[1])-pv(a[1])||b[1].g-a[1].g||b[1].w-a[1].w);
+  const pth=(k,l)=>`<th class="sortable r" data-psort="${k}" ${pk===k?'aria-sort="descending"':""} title="Sort by ${l.toLowerCase()}">${l}${pk===k?" ▾":""}</th>`;
   const owned=Object.entries(S.decks).filter(([k,d])=>d.owner===id).map(([k])=>k);
   const neverPlayed=owned.filter(k=>!p.decks[k]);
   const vs=Object.entries(p.vs).filter(([o,v])=>v.g>=6&&!S.players[o]?.guest).map(([o,v])=>({o,g:v.g,r:v.ahead/v.g}));
@@ -367,7 +369,7 @@ function renderPlayer(id){
       <div><div class="small muted">Nemesis</div>${nem.map(x=>`<div>${plink(x.o)} <span class="num small">${pct(x.r)}</span></div>`).join("")||'<div class="muted small">–</div>'}</div></div>
       <div class="small muted" style="margin-top:10px">Colours played: ${cols.map(([c,n])=>`${pips(c==="C"?"":c)} <span class="num">${n}</span>`).join(" &nbsp; ")}</div></div>
   </div>
-  <div class="panel tablewrap" style="margin-top:14px"><h3>Decks played</h3><table><thead><tr><th>Deck</th><th class="r">Games</th><th class="r">Wins</th><th class="r">Win %</th></tr></thead><tbody>
+  <div class="panel tablewrap" style="margin-top:14px"><h3>Decks played</h3><table><thead><tr><th>Deck</th>${pth("g","Games")}${pth("w","Wins")}${pth("r","Win %")}</tr></thead><tbody>
   ${decks.map(([d,v])=>`<tr><td><span class="dk">${art(d)}<span>${pips(S.decks[d]?.colors)} ${esc(deckLabel(d))}</span></span>${S.decks[d]&&S.decks[d].owner!==id?` <span class="small muted">· ${esc(pName(S.decks[d].owner))}'s</span>`:""}</td><td class="r num">${v.g}</td><td class="r num">${v.w}</td><td class="r num">${pct(v.w/v.g)}</td></tr>`).join("")}
   </tbody></table>${neverPlayed.length?`<p class="small muted" style="margin-top:10px">Also in their list, not played${S.period==="all"?"":" this period"}: ${neverPlayed.map(k=>esc(deckLabel(k))).join(", ")}</p>`:""}</div>`;
 }
@@ -662,7 +664,7 @@ document.addEventListener("click",async e=>{
     t.disabled=true; try{await S.db.collection("games").doc(t.dataset.delgame).delete()}catch(err){t.textContent="Couldn't delete";}
   }
 });
-document.addEventListener("click",e=>{const th=e.target.closest("th[data-sort],th[data-dsort]");if(!th)return;if(th.dataset.sort)S.sort.ranking=th.dataset.sort;else S.sort.decks=th.dataset.dsort;render()});
+document.addEventListener("click",e=>{const th=e.target.closest("th[data-sort],th[data-dsort],th[data-psort]");if(!th)return;if(th.dataset.sort)S.sort.ranking=th.dataset.sort;else if(th.dataset.dsort)S.sort.decks=th.dataset.dsort;else S.sort.player=th.dataset.psort;render()});
 $("#period").onchange=e=>{S.period=e.target.value;lsSet("period",S.period);render()};
 
 window.addEventListener("hashchange",()=>{render();window.scrollTo(0,0)});
