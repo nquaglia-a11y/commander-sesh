@@ -103,6 +103,19 @@ tr:last-child td{border-bottom:0}
 .subtabs{display:flex;gap:6px;flex-wrap:wrap;margin-bottom:14px}
 .subtabs button{border:1px solid var(--line);background:var(--surface);color:var(--muted);font:600 .82rem var(--f-body);padding:6px 12px;border-radius:999px;cursor:pointer}
 .subtabs button[aria-pressed="true"]{border-color:var(--accent);color:var(--fg);background:var(--accent-soft)}
+.trophies{display:grid;grid-template-columns:repeat(auto-fill,minmax(230px,1fr));gap:12px}
+.tcard{position:relative;overflow:hidden;isolation:isolate;display:flex;flex-direction:column;align-items:center;text-align:center;gap:4px;padding:22px 14px 14px;border-radius:var(--r);border:1px solid var(--line);background:var(--surface);color:var(--fg);text-decoration:none;transition:transform .15s,border-color .15s}
+.tcard:hover{transform:translateY(-2px);border-color:var(--accent)}
+.tcard .bgart{position:absolute;inset:0;z-index:-1;background-size:cover;background-position:center 25%}
+.tcard .bgart::after{content:"";position:absolute;inset:0;background:linear-gradient(180deg,rgba(9,9,11,.35) 0%,rgba(9,9,11,.8) 50%,rgba(9,9,11,.97) 100%)}
+.tmedal{width:62px;height:62px;border-radius:50%;display:grid;place-items:center;font:800 1.9rem/1 var(--f-display);color:#1a1206;background:radial-gradient(circle at 35% 30%,#fff3cf,var(--gold) 45%,#8a6420 100%);box-shadow:0 0 0 3px rgba(9,9,11,.6),0 0 0 4px var(--gold),0 8px 28px -6px rgba(232,184,79,.6);margin-bottom:6px}
+.tname{font:800 .8rem var(--f-display);letter-spacing:.14em;text-transform:uppercase;color:var(--gold)}
+.twho{display:flex;align-items:center;justify-content:center;font:700 1.5rem/1.1 var(--f-display);text-transform:uppercase;letter-spacing:.02em;overflow-wrap:anywhere}
+.twho .art.av{width:34px;height:34px;flex:none;box-shadow:0 0 0 2px var(--gold)}
+.tval{font:700 1.05rem var(--f-num)}
+.tdesc{font-size:.75rem;color:var(--muted)}
+.tnext{margin-top:6px;padding-top:8px;border-top:1px solid rgba(255,255,255,.08);width:100%;font-size:.72rem;color:var(--muted)}
+.tcard.top{border-color:rgba(232,184,79,.55);box-shadow:0 10px 40px -16px rgba(232,184,79,.5)}
 .trophy{display:flex;gap:12px;align-items:flex-start}
 .trophy .ico{font:800 1.4rem var(--f-display);color:var(--accent);width:1.6em;text-align:center}
 .trophy .who{font:700 1.05rem var(--f-display)}
@@ -461,21 +474,33 @@ function renderTrophies(){
   const ps=leaguePlayers();
   const best=(arr,f)=>arr.length?arr.reduce((a,b)=>f(b)>f(a)?b:a):null;
   const t=[];
-  const e=best(ps.filter(p=>p.games>=20),p=>p.rate); if(e)t.push(["♛","The Emperor",pct(e.rate),e.id,"Highest win rate, min. 20 games."]);
-  const w=best(ps,p=>p.wins); if(w)t.push(["⚔","The Warlord",w.wins+" wins",w.id,"Most total wins."]);
-  const h=best(ps,p=>p.bestStreak); if(h)t.push(["✦","The Hot Hand",h.bestStreak+" in a row",h.id,"Longest run of 1st places."]);
-  const u=best(ps,p=>p.worstStreak); if(u)t.push(["⛰","The Unbroken",u.worstStreak+" straight losses",u.id,"Longest dry spell, and still showing up."]);
-  const k=best(ps.filter(p=>p.games>=10),p=>p.second); if(k)t.push(["♚","The Kingmaker",pct(k.second)+" 2nd places",k.id,"Finishes 2nd more than anyone (min. 10 games)."]);
+  // [icon, title, description, eligible players, score (higher wins), value label, deck for the art]
+  const add=(ico,name,desc,pool,score,label,deck)=>{const r=pool.filter(p=>isFinite(score(p))&&score(p)>0).sort((a,b)=>score(b)-score(a));if(!r.length)return;
+    t.push({ico,name,desc:typeof desc==="function"?desc(r[0]):desc,p:r[0],v:label(r[0]),deck:(deck||(p=>p.bestDeck||p.topDeck))(r[0]),next:r[1]?{p:r[1],v:label(r[1])}:null})};
+  const twenty=ps.filter(p=>p.games>=20);
+  add("♛","The Emperor","Highest win rate, min. 20 games.",twenty,p=>p.rate,p=>pct(p.rate));
+  add("⚔","The Warlord","Most total wins.",ps,p=>p.wins,p=>p.wins+" wins");
+  add("★","The Grandmaster","Highest ELO rating.",ps.filter(p=>p.games>=10),p=>p.elo,p=>Math.round(p.elo)+" ELO");
+  add("✦","The Hot Hand","Longest run of 1st places.",ps,p=>p.bestStreak,p=>p.bestStreak+" wins in a row");
+  add("◆","The Rock","Best average finish, min. 20 games.",twenty,p=>5-p.avg,p=>"avg. place "+p.avg.toFixed(2));
   const topElo=best(ps,p=>p.elo);
-  if(topElo){const gs=best(ps.filter(p=>p.id!==topElo.id),p=>p.vs[topElo.id]?.winsAt||0); if(gs&&gs.vs[topElo.id]) t.push(["⚡","The Giant Slayer",gs.vs[topElo.id].winsAt+" wins over "+pName(topElo.id),gs.id,"Most wins at tables where the top-rated player sat."])}
-  const ex=best(ps,p=>Object.keys(p.decks).length); if(ex)t.push(["✧","The Explorer",Object.keys(ex.decks).length+" decks",ex.id,"Has piloted the most different decks."]);
-  const lo=best(ps,p=>Math.max(...Object.values(p.decks).map(d=>d.g))); if(lo){const [dk,v]=Object.entries(lo.decks).sort((a,b)=>b[1].g-a[1].g)[0];t.push(["♥","The Loyalist",v.g+" games with "+deckLabel(dk),lo.id,"Most games with a single deck."])}
-  const bg=best(ps.filter(p=>p.pods5>=10),p=>p.wins5/p.pods5); if(bg)t.push(["☄","The Big Game Hunter",pct(bg.wins5/bg.pods5)+" in 5+ pods",bg.id,"Best win rate at tables of 5 or more (min. 10)."]);
+  if(topElo) add("⚡","The Giant Slayer","Most wins at tables where the top-rated player ("+pName(topElo.id)+") sat.",ps.filter(p=>p.id!==topElo.id),p=>p.vs[topElo.id]?.winsAt||0,p=>(p.vs[topElo.id]?.winsAt||0)+" wins");
+  add("☄","The Big Game Hunter","Best win rate at tables of 5 or more (min. 10).",ps.filter(p=>p.pods5>=10),p=>p.wins5/p.pods5,p=>pct(p.wins5/p.pods5)+" in 5+ pods");
+  add("✧","The Explorer","Has piloted the most different decks.",ps,p=>Object.keys(p.decks).length,p=>Object.keys(p.decks).length+" decks");
+  const fav=p=>Object.entries(p.decks).sort((a,b)=>b[1].g-a[1].g)[0];
+  add("♥","The Loyalist",p=>"Most games with a single deck: "+deckLabel(fav(p)[0])+".",ps,p=>fav(p)?.[1].g||0,p=>fav(p)[1].g+" games",p=>fav(p)[0]);
+  add("⧗","The Ironman","Most games played. Always at the table.",ps,p=>p.games,p=>p.games+" games");
   const all=D.games.filter(g=>g.results.some(r=>inLeague(r.p)));
   const nights={};for(const g of all)nights[g.date]=(nights[g.date]||0)+1;const busy=Object.entries(nights).sort((a,b)=>b[1]-a[1])[0];
   const cmd=new Set();for(const g of all)for(const r of g.results)cmd.add(S.decks[r.d]?.commander||r.d);
   return `<h2>Trophy room</h2><p class="lede">Titles change hands automatically as games are added. Uses the league and period picked above.</p>
-  <div class="grid g3">${t.map(([i,n,v,p,d])=>`<div class="panel trophy"><div class="ico" aria-hidden="true">${i}</div><div><div class="small muted">${esc(n)}</div><div class="who">${plink(p)}</div><div class="num small">${esc(v)}</div><div class="small muted">${esc(d)}</div></div></div>`).join("")}</div>
+  <div class="trophies">${t.map((x,i)=>`<a class="tcard${i<3?" top":""}" href="#player-${encodeURIComponent(x.p.id)}">${bgart(x.deck)}
+    <div class="tmedal" aria-hidden="true">${x.ico}</div>
+    <div class="tname">${esc(x.name)}</div>
+    <div class="twho">${art(x.p.bestDeck||x.p.topDeck,"av")}<span>${esc(pName(x.p.id))}</span></div>
+    <div class="tval">${esc(x.v)}</div>
+    <div class="tdesc">${esc(x.desc)}</div>
+    ${x.next?`<div class="tnext">Next: ${esc(pName(x.next.p.id))} · ${esc(x.next.v)}</div>`:""}</a>`).join("")}</div>
   <div class="panel" style="margin-top:14px"><h3>Pod records</h3><div class="tiles">
   <div class="tile"><div class="k">Games</div><div class="v">${all.length}</div></div>
   <div class="tile"><div class="k">First game</div><div class="v" style="font-size:1rem">${all[0]?.date||"–"}</div></div>
