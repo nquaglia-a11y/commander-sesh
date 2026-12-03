@@ -78,12 +78,12 @@ tr:last-child td{border-bottom:0}
 .bar>span{display:block;height:100%;background:var(--accent)}
 /* podium */
 .podium{display:grid;grid-template-columns:1fr 1.15fr 1fr;gap:10px;align-items:end;margin-bottom:14px}
-.step{position:relative;overflow:hidden;isolation:isolate;background:var(--surface);border:1px solid var(--line);border-radius:var(--r);padding:56px 10px 12px;text-align:center;min-width:0}
+.step{position:relative;overflow:hidden;isolation:isolate;background:var(--surface);border:1px solid var(--line);border-radius:var(--r);padding:28px 10px 12px;text-align:center;min-width:0}
 .step .bgart{position:absolute;inset:0;z-index:-1;background-size:cover;background-position:center 25%}
 .step .bgart::after{content:"";position:absolute;inset:0;background:linear-gradient(180deg,rgba(9,9,11,.15) 0%,rgba(9,9,11,.75) 55%,rgba(9,9,11,.97) 100%)}
 .step .deckname{font-size:.72rem;color:var(--muted);margin-top:4px;overflow-wrap:anywhere}
 .step .medal{font:800 2rem/1 var(--f-display)}
-.step.p1{padding-top:96px;border-color:var(--gold);box-shadow:0 0 0 1px var(--gold),0 10px 40px -12px rgba(232,184,79,.45)} .step.p1 .medal{color:var(--gold)}
+.step.p1{padding-top:40px;border-color:var(--gold);box-shadow:0 0 0 1px var(--gold),0 10px 40px -12px rgba(232,184,79,.45)} .step.p1 .medal{color:var(--gold)}
 .step.p2 .medal{color:var(--silver)} .step.p3 .medal{color:var(--bronze)}
 .step .nm{font:700 1.3rem var(--f-display);overflow-wrap:anywhere;text-transform:uppercase;letter-spacing:.02em}
 .step .big{font:700 1.3rem var(--f-num)}
@@ -146,8 +146,25 @@ tr:last-child td{border-bottom:0}
 .art img{width:100%;height:100%;object-fit:cover;display:block}
 .art.av{width:30px;height:30px;border-radius:50%;margin-right:8px}
 .art.lg{width:64px;height:47px}
+/* Player avatars: cartoon portraits in avatars/<player id>.webp; guests and anyone without one get initials. */
+.pav{position:relative;display:inline-grid;place-items:center;flex:none;width:36px;height:36px;border-radius:50%;overflow:hidden;vertical-align:middle;background:var(--pc,#3a3542);color:#fff;font:800 .8rem/1 var(--f-display);letter-spacing:.02em;box-shadow:0 0 0 2px var(--bg),0 0 0 3px var(--ring,var(--line))}
+.pav img{width:100%;height:100%;object-fit:cover;display:block}
+.pav.ini{background:radial-gradient(circle at 30% 25%,rgba(255,255,255,.22),transparent 60%),var(--pc,#3a3542)}
+.pav.DR{--ring:rgba(240,102,92,.55)} .pav.MX{--ring:rgba(76,196,136,.55)}
+.pav.sm{width:26px;height:26px;font-size:.66rem;box-shadow:0 0 0 1px var(--ring,var(--line))}
+.pav.lg{width:76px;height:76px;font-size:1.5rem}
+.pav.xl{width:96px;height:96px;font-size:1.9rem}
+.pav.hero{width:120px;height:120px;font-size:2.4rem;box-shadow:0 0 0 3px var(--bg),0 0 0 5px var(--ring,var(--accent)),0 12px 40px -10px rgba(0,0,0,.8)}
+.who{display:inline-flex;align-items:center;gap:8px;min-width:0;white-space:nowrap}
+.step .pav{margin:0 auto 6px;display:grid}
+.step.p1 .pav{--ring:var(--gold)} .step.p2 .pav{--ring:var(--silver)} .step.p3 .pav{--ring:var(--bronze)}
+.step.p1 .pav.xl{width:120px;height:120px}
+.tav{position:relative;margin-bottom:6px}
+.tav .pav{--ring:var(--gold)}
+.tbadge{position:absolute;right:-6px;bottom:-4px;width:32px;height:32px;border-radius:50%;display:grid;place-items:center;font:800 1rem/1 var(--f-display);color:#1a1206;background:radial-gradient(circle at 35% 30%,#fff3cf,var(--gold) 45%,#8a6420 100%);box-shadow:0 0 0 2px var(--bg),0 4px 12px -2px rgba(0,0,0,.6)}
+.herorow{display:flex;align-items:center;gap:18px;flex-wrap:wrap}
 .dk{display:inline-flex;align-items:center;gap:10px;min-width:0}
-.hero{position:relative;overflow:hidden;isolation:isolate;border-radius:var(--r);border:1px solid var(--line);padding:90px 18px 18px;margin-bottom:14px;background:var(--surface)}
+.hero{position:relative;overflow:hidden;isolation:isolate;border-radius:var(--r);border:1px solid var(--line);padding:56px 18px 18px;margin-bottom:14px;background:var(--surface)}
 .hero .bgart{position:absolute;inset:0;z-index:-1;background-size:cover;background-position:center 30%}
 .hero .bgart::after{content:"";position:absolute;inset:0;background:linear-gradient(90deg,rgba(9,9,11,.95) 0%,rgba(9,9,11,.6) 60%,rgba(9,9,11,.35) 100%),linear-gradient(0deg,rgba(9,9,11,.9),transparent 70%)}
 .hero h2{font-size:2.4rem;line-height:1;text-transform:uppercase;margin:0}
@@ -158,7 +175,8 @@ tbody tr:hover td{background:rgba(255,255,255,.025)}
 .thumbs img{height:64px;border-radius:6px;border:1px solid var(--line)}
 @media (max-width:560px){
   .podium{grid-template-columns:1fr 1fr 1fr;gap:6px}
-  .step{padding:10px 6px} .step .nm{font-size:.9rem} .step .big{font-size:1.05rem}
+  .step{padding:12px 6px} .step .nm{font-size:.9rem} .step .big{font-size:1.05rem}
+  .step .pav.xl,.step.p1 .pav.xl{width:64px;height:64px;font-size:1.3rem} .pav.hero{width:84px;height:84px;font-size:1.8rem} .hero h2{font-size:1.8rem}
   .hide-sm{display:none}
   .draft-row{grid-template-columns:3.4em minmax(0,1fr) auto}
   .draft-row .deckcell{grid-column:2 / -1}
@@ -223,6 +241,13 @@ const PIPHEX={W:"#f1e9c9",U:"#5b9be6",B:"#7a6c85",R:"#e8615a",G:"#45ad72"};
 const artGrad=c=>{c=normColors(c);const cs=c?c.split("").map(x=>PIPHEX[x]):["#a9a3a0"];return cs.length===1?`linear-gradient(135deg,${cs[0]}55,#111)`:`linear-gradient(135deg,${cs.map(x=>x+"66").join(",")})`};
 const artUrl=id=>{const d=S.decks[id];return d?`art/${artSlug(d.short)}.webp`:""};
 const art=(id,cls="")=>{const d=S.decks[id];if(!d)return "";return `<span class="art ${cls}" style="--c:${artGrad(d.colors)}"><img src="${artUrl(id)}" alt="" loading="lazy" onerror="this.remove()"></span>`};
+const AVATARS=new Set(["blanca","caballol","carlos","diame","eddy","gonzalo","halvin","ianfi","jorge-espinoza","jorge-kourie","jose","konstantinos","lasa","mak","migue","mike","nicolas","octaviano","panadero","sabino","samuel","wainer"]);
+const initials=n=>{const w=String(n||"?").replace(/[^\p{L}\p{N} ]/gu," ").trim().split(/\s+/).filter(Boolean);return ((w[0]||"?")[0]+(w.length>1?w[w.length-1][0]:(w[0]||"")[1]||"")).toUpperCase()};
+const hueOf=s=>{let h=0;for(const c of String(s))h=(h*31+c.charCodeAt(0))%360;return h};
+const pAv=(id,cls="")=>{const p=S.players[id];const lg=p&&!p.guest?p.league:"";
+  if(AVATARS.has(id)&&!p?.guest) return `<span class="pav ${lg} ${cls}"><img src="avatars/${esc(id)}.webp" alt="" loading="lazy" onerror="this.parentNode.classList.add('ini');this.replaceWith(document.createTextNode('${esc(initials(p?.name||id))}'))"></span>`;
+  return `<span class="pav ini ${lg} ${cls}" style="--pc:hsl(${hueOf(id)} 32% 32%)" aria-hidden="true">${esc(initials(p?.name||id))}</span>`};
+const pwho=(id,cls="sm")=>`<span class="who">${pAv(id,cls)}${plink(id)}</span>`;
 const bgart=id=>id&&S.decks[id]?`<div class="bgart" style="background-image:url('${artUrl(id)}'),${artGrad(S.decks[id].colors)}"></div>`:"";
 
 /* ---------- derived ---------- */
@@ -327,7 +352,7 @@ function renderRanking(){
   sortRows(rows,key);
   const top=rows.slice(0,3);
   const metric=p=>key==="rate"?pct(p.rate):key==="elo"?Math.round(p.elo):key==="games"?p.games+"G":key==="avg"?p.avg.toFixed(2):p.wins+"W";
-  const podium=top.length===3?`<div class="podium">${[1,0,2].map(i=>{const p=top[i];return `<div class="step p${i+1}">${bgart(p.bestDeck||p.topDeck)}<div class="medal">${i+1}</div><div class="nm"><a class="link" href="#player-${esc(p.id)}">${esc(pName(p.id))}</a></div><div class="big">${metric(p)}</div><div class="small muted">${p.wins}W · ${p.games}G · ${pct(p.rate)}</div>${p.bestDeck?`<div class="deckname">${esc(deckLabel(p.bestDeck))}</div>`:""}</div>`}).join("")}</div>`:"";
+  const podium=top.length===3?`<div class="podium">${[1,0,2].map(i=>{const p=top[i];return `<div class="step p${i+1}">${bgart(p.bestDeck||p.topDeck)}${pAv(p.id,"xl")}<div class="medal">${i+1}</div><div class="nm"><a class="link" href="#player-${esc(p.id)}">${esc(pName(p.id))}</a></div><div class="big">${metric(p)}</div><div class="small muted">${p.wins}W · ${p.games}G · ${pct(p.rate)}</div>${p.bestDeck?`<div class="deckname">${esc(deckLabel(p.bestDeck))}</div>`:""}</div>`}).join("")}</div>`:"";
   const th=(k,l,cls="")=>`<th class="sortable ${cls}" data-sort="${k}" ${key===k?'aria-sort="descending"':""}>${l}</th>`;
   const maxW=Math.max(1,...rows.map(r=>r.wins));
   return `<h2>Player ranking</h2><p class="lede">Only 1st place counts as a win. ELO weighs who you beat, not just how often.</p>
@@ -339,7 +364,7 @@ function renderRanking(){
   ${podium}
   <div class="panel tablewrap"><table>
   <thead><tr><th>#</th><th>Player</th>${th("wins","Wins","r")}<th class="hide-sm"></th>${th("games","Games","r")}${th("rate","Win %","r")}${th("elo","ELO","r")}${th("avg","Avg place","r hide-sm")}<th class="hide-sm">Form</th><th class="hide-sm">Most wins as</th></tr></thead>
-  <tbody>${rows.map((p,i)=>`<tr><td class="rank">${i+1}</td><td style="white-space:nowrap">${art(p.bestDeck||p.topDeck,"av")}${plink(p.id)} ${S.league==="ALL"?ltag(p.id):(S.players[p.id]?.guest?ltag(p.id):"")}</td>
+  <tbody>${rows.map((p,i)=>`<tr><td class="rank">${i+1}</td><td style="white-space:nowrap"><span class="who">${pAv(p.id)}${plink(p.id)}</span> ${S.league==="ALL"?ltag(p.id):(S.players[p.id]?.guest?ltag(p.id):"")}</td>
   <td class="r num">${p.wins}</td><td class="hide-sm" style="width:90px"><div class="bar"><span style="width:${(p.wins/maxW*100).toFixed(0)}%"></span></div></td>
   <td class="r num">${p.games}</td><td class="r num">${pct(p.rate)}</td><td class="r num">${Math.round(p.elo)}</td><td class="r num hide-sm">${p.avg.toFixed(2)}</td>
   <td class="hide-sm"><span class="form">${p.form.map(x=>`<i class="${x?"w":""}">${x?"W":"·"}</i>`).join("")}</span></td>
@@ -348,7 +373,7 @@ function renderRanking(){
 function renderPlayer(id){
   const p=D.P[id], info=S.players[id];
   if(!info) return `<div class="empty">That player isn't in the database. <a class="link" href="#ranking">Back to ranking</a></div>`;
-  if(!p) return `<h2>${esc(info.name)} ${ltag(id)}</h2><div class="empty">No games in this period.</div>`;
+  if(!p) return `<div class="herorow" style="margin-bottom:12px">${pAv(id,"lg")}<h2>${esc(info.name)} ${ltag(id)}</h2></div><div class="empty">No games in this period.</div>`;
   const months=Object.entries(p.months).sort((a,b)=>a[0]<b[0]?-1:1).slice(-14);
   const pk=S.sort.player||"g", pv=v=>pk==="r"?v.w/v.g:pk==="w"?v.w:v.g;
   const decks=Object.entries(p.decks).sort((a,b)=>pv(b[1])-pv(a[1])||b[1].g-a[1].g||b[1].w-a[1].w);
@@ -363,8 +388,8 @@ function renderPlayer(id){
   if(eh.length>1){const W=300,H=60,mn=Math.min(...eh),mx=Math.max(...eh),sy=v=>H-4-(v-mn)/(mx-mn||1)*(H-8);const pts=eh.map((v,i)=>`${(i/(eh.length-1)*W).toFixed(1)},${sy(v).toFixed(1)}`).join(" ");
     spark=`<svg viewBox="0 0 ${W} ${H}" width="100%" height="60" preserveAspectRatio="none" role="img" aria-label="ELO over time"><polyline points="${pts}" fill="none" stroke="var(--accent)" stroke-width="2" vector-effect="non-scaling-stroke"/><circle cx="${W}" cy="${sy(eh[eh.length-1]).toFixed(1)}" r="3" fill="var(--accent)"/></svg><div class="row small muted"><span>Low ${Math.round(mn)}</span><span class="spacer"></span><span>High ${Math.round(mx)}</span></div>`}
   return `<p class="small"><a class="link" href="#ranking">← Ranking</a></p>
-  <div class="hero">${bgart(p.topDeck)}<div class="row"><h2>${esc(info.name)}</h2>${ltag(id)}</div>
-  <p class="lede" style="margin:6px 0 0">${p.games} games${S.period==="all"?"":" in "+esc(S.period)} · ${owned.length} decks in their list</p>${p.topDeck?`<div class="sub2">Most played: ${esc(deckLabel(p.topDeck))}</div>`:""}</div>
+  <div class="hero">${bgart(p.topDeck)}<div class="herorow">${pAv(id,"hero")}<div><div class="row"><h2>${esc(info.name)}</h2>${ltag(id)}</div>
+  <p class="lede" style="margin:6px 0 0">${p.games} games${S.period==="all"?"":" in "+esc(S.period)} · ${owned.length} decks in their list</p>${p.topDeck?`<div class="sub2">Most played: ${esc(deckLabel(p.topDeck))}</div>`:""}</div></div></div>
   <div class="tiles">
     <div class="tile"><div class="k">Win rate</div><div class="v">${pct(p.rate)}</div></div>
     <div class="tile"><div class="k">Wins</div><div class="v">${p.wins}</div></div>
@@ -378,8 +403,8 @@ function renderPlayer(id){
     <div class="panel"><h3>Monthly win rate</h3><div class="months">${months.map(([m,v])=>`<div class="col" title="${m}: ${v.w}W of ${v.g}G"><div class="l">${Math.round(v.w/v.g*100)}%</div><div class="b" style="height:${Math.max(2,v.w/v.g*80)}px"></div><div class="l">${m.slice(2)}</div></div>`).join("")}</div></div>
     <div class="panel"><h3>ELO history</h3>${spark||'<p class="muted small">Needs more games.</p>'}</div>
     <div class="panel"><h3>Matchups <span class="small muted">(6+ shared games, % finishing ahead)</span></h3>
-      <div class="grid" style="grid-template-columns:1fr 1fr;gap:10px"><div><div class="small muted">Favourite prey</div>${prey.map(x=>`<div>${plink(x.o)} <span class="num small">${pct(x.r)}</span></div>`).join("")||'<div class="muted small">–</div>'}</div>
-      <div><div class="small muted">Nemesis</div>${nem.map(x=>`<div>${plink(x.o)} <span class="num small">${pct(x.r)}</span></div>`).join("")||'<div class="muted small">–</div>'}</div></div>
+      <div class="grid" style="grid-template-columns:1fr 1fr;gap:10px"><div><div class="small muted">Favourite prey</div>${prey.map(x=>`<div style="margin:3px 0">${pwho(x.o)} <span class="num small">${pct(x.r)}</span></div>`).join("")||'<div class="muted small">–</div>'}</div>
+      <div><div class="small muted">Nemesis</div>${nem.map(x=>`<div style="margin:3px 0">${pwho(x.o)} <span class="num small">${pct(x.r)}</span></div>`).join("")||'<div class="muted small">–</div>'}</div></div>
       <div class="small muted" style="margin-top:10px">Colours played: ${cols.map(([c,n])=>`${pips(c==="C"?"":c)} <span class="num">${n}</span>`).join(" &nbsp; ")}</div></div>
   </div>
   <div class="panel tablewrap" style="margin-top:14px"><h3>Decks played</h3><table><thead><tr><th>Deck</th>${pth("g","Games")}${pth("w","Wins")}${pth("r","Win %")}</tr></thead><tbody>
@@ -397,7 +422,7 @@ function renderDecks(){
   return `<h2>Decks</h2><p class="lede">${listed} decks in ${S.league==="ALL"?"both leagues":"the "+S.league+" league"}. When two players run the same commander, the deck shows its owner in brackets.</p>
   <div class="row" style="margin-bottom:12px"><input type="text" id="deckq" placeholder="Search commander or player" value="${esc(S.deckQuery)}" style="flex:1;min-width:200px"></div>
   <div class="panel tablewrap"><table><thead><tr><th>#</th><th>Deck</th><th class="hide-sm">Commander</th><th>Owner</th>${th("games","Games","r")}${th("wins","Wins","r")}${th("rate","Win %","r")}${th("last","Last played","r hide-sm")}</tr></thead><tbody>
-  ${rows.map((d,i)=>{const dk=S.decks[d.id];return `<tr><td class="rank">${i+1}</td><td><span class="dk">${art(d.id,"lg")}<span>${pips(dk.colors)} ${esc(deckLabel(d.id))}</span></span></td><td class="hide-sm small muted">${esc(dk.commander||"–")}</td><td>${plink(dk.owner)}</td><td class="r num">${d.games}</td><td class="r num">${d.wins}</td><td class="r num">${pct(d.rate)}</td><td class="r num small hide-sm">${d.last}</td></tr>`}).join("")||`<tr><td colspan="8" class="empty">No decks match.</td></tr>`}
+  ${rows.map((d,i)=>{const dk=S.decks[d.id];return `<tr><td class="rank">${i+1}</td><td><span class="dk">${art(d.id,"lg")}<span>${pips(dk.colors)} ${esc(deckLabel(d.id))}</span></span></td><td class="hide-sm small muted">${esc(dk.commander||"–")}</td><td>${pwho(dk.owner)}</td><td class="r num">${d.games}</td><td class="r num">${d.wins}</td><td class="r num">${pct(d.rate)}</td><td class="r num small hide-sm">${d.last}</td></tr>`}).join("")||`<tr><td colspan="8" class="empty">No decks match.</td></tr>`}
   </tbody></table></div>`;
 }
 function monthsList(){return [...new Set(D.games.map(g=>g.date.slice(0,7)))].sort().reverse()}
@@ -412,15 +437,15 @@ function renderStats(){
     const agg={}; for(const g of gm) for(const r of g.results){const a=agg[r.p]||(agg[r.p]={g:0,w:0});a.g++;if(r.place===1)a.w++}
     const board=lg=>Object.entries(agg).filter(([p])=>!S.players[p]?.guest&&(lg==="ALL"||S.players[p]?.league===lg)).map(([p,v])=>({p,...v,r:v.w/v.g})).sort((a,b)=>b.w-a.w||b.r-a.r||b.g-a.g);
     const mvp=list=>list.find(x=>x.g>=3);
-    const tbl=(lg,label)=>{const b=board(lg),m=mvp(b);return `<div class="panel"><h3>${label}</h3>${m?`<p class="small">MVP: <strong>${esc(pName(m.p))}</strong> · ${m.w}W · ${pct(m.r)} · ${m.g}G</p>`:""}<table><thead><tr><th>#</th><th>Player</th><th class="r">Wins</th><th class="r">Games</th><th class="r">Win %</th></tr></thead><tbody>${b.map((x,i)=>`<tr><td class="rank">${i+1}</td><td>${plink(x.p)}</td><td class="r num">${x.w}W</td><td class="r num">${x.g}G</td><td class="r num">${pct(x.r)}</td></tr>`).join("")||'<tr><td class="muted">No games.</td></tr>'}</tbody></table></div>`};
+    const tbl=(lg,label)=>{const b=board(lg),m=mvp(b);return `<div class="panel"><h3>${label}</h3>${m?`<p class="small">MVP: <strong>${esc(pName(m.p))}</strong> · ${m.w}W · ${pct(m.r)} · ${m.g}G</p>`:""}<table><thead><tr><th>#</th><th>Player</th><th class="r">Wins</th><th class="r">Games</th><th class="r">Win %</th></tr></thead><tbody>${b.map((x,i)=>`<tr><td class="rank">${i+1}</td><td>${pwho(x.p)}</td><td class="r num">${x.w}W</td><td class="r num">${x.g}G</td><td class="r num">${pct(x.r)}</td></tr>`).join("")||'<tr><td class="muted">No games.</td></tr>'}</tbody></table></div>`};
     // MVP history
     const hist=[...new Set(D.all.map(g=>g.date.slice(0,7)))].sort().reverse().map(m=>{const a={};for(const g of D.all.filter(g=>g.date.startsWith(m)))for(const r of g.results){if(S.players[r.p]?.guest||!inLeague(r.p))continue;const x=a[r.p]||(a[r.p]={g:0,w:0});x.g++;if(r.place===1)x.w++}const b=Object.entries(a).map(([p,v])=>({p,...v,r:v.w/v.g})).filter(x=>x.g>=3).sort((x,y)=>y.w-x.w||y.r-x.r)[0];return {m,b}}).filter(x=>x.b);
     body=`<div class="row" style="margin-bottom:12px"><label class="small muted">Month <select id="month">${ms.map(m=>`<option ${m===S.month?"selected":""}>${m}</option>`).join("")}</select></label><span class="small muted">${gm.length} games</span></div>
     <div class="grid g2">${S.league==="ALL"?tbl("DR","DR league")+tbl("MX","MX league"):tbl(S.league,S.league+" league")}
-    <div class="panel"><h3>MVP history <span class="small muted">(most wins, 3+ games)</span></h3><table><thead><tr><th>Month</th><th>Player</th><th class="r">Wins</th><th class="r">Win %</th></tr></thead><tbody>${hist.map(x=>`<tr><td class="num small">${x.m}</td><td>${plink(x.b.p)}</td><td class="r num">${x.b.w}W</td><td class="r num">${pct(x.b.r)}</td></tr>`).join("")}</tbody></table></div></div>`;
+    <div class="panel"><h3>MVP history <span class="small muted">(most wins, 3+ games)</span></h3><table><thead><tr><th>Month</th><th>Player</th><th class="r">Wins</th><th class="r">Win %</th></tr></thead><tbody>${hist.map(x=>`<tr><td class="num small">${x.m}</td><td>${pwho(x.b.p)}</td><td class="r num">${x.b.w}W</td><td class="r num">${pct(x.b.r)}</td></tr>`).join("")}</tbody></table></div></div>`;
   } else if(t==="records"){
     const by=(f,n=10)=>[...ps].sort(f).slice(0,n);
-    const list=(arr,val)=>`<table><tbody>${arr.map((p,i)=>`<tr><td class="rank">${i+1}</td><td>${plink(p.id)}</td><td class="r num">${val(p)}</td></tr>`).join("")}</tbody></table>`;
+    const list=(arr,val)=>`<table><tbody>${arr.map((p,i)=>`<tr><td class="rank">${i+1}</td><td>${pwho(p.id)}</td><td class="r num">${val(p)}</td></tr>`).join("")}</tbody></table>`;
     body=`<div class="grid g3">
     <div class="panel"><h3>Longest win streaks</h3>${list(by((a,b)=>b.bestStreak-a.bestStreak),p=>p.bestStreak)}</div>
     <div class="panel"><h3>Longest dry spells</h3><p class="small muted">Games in a row without a win.</p>${list(by((a,b)=>b.worstStreak-a.worstStreak),p=>p.worstStreak)}</div>
@@ -434,8 +459,8 @@ function renderStats(){
     const pairs=[];for(const a of ps)for(const [o,v] of Object.entries(a.vs)){if(v.g>=8&&v.ahead/v.g>=.6&&inLeague(o)&&!S.players[o]?.guest)pairs.push({a:a.id,b:o,r:v.ahead/v.g,g:v.g})}
     pairs.sort((x,y)=>y.r-x.r);
     body=`<p class="lede">Each cell: how often the row player finished ahead of the column player, in games they both played (3+ shared games). Green 60%+, red 40% or less.</p>
-    <div class="panel tablewrap"><table class="h2h"><thead><tr><th>vs</th>${top.map(p=>`<th title="${esc(pName(p.id))}">${esc(pName(p.id).slice(0,4))}</th>`).join("")}</tr></thead><tbody>${top.map(a=>`<tr><th style="text-align:left">${plink(a.id)}</th>${top.map(b=>cell(a,b)).join("")}</tr>`).join("")}</tbody></table></div>
-    <div class="panel" style="margin-top:14px"><h3>Most one-sided matchups <span class="small muted">(8+ shared games)</span></h3><table><thead><tr><th>Player</th><th></th><th>Opponent</th><th class="r">Ahead</th><th class="r">Games</th></tr></thead><tbody>${pairs.slice(0,12).map(x=>`<tr><td>${plink(x.a)}</td><td class="muted small">over</td><td>${plink(x.b)}</td><td class="r num">${pct(x.r)}</td><td class="r num small muted">${x.g}G</td></tr>`).join("")}</tbody></table></div>`;
+    <div class="panel tablewrap"><table class="h2h"><thead><tr><th>vs</th>${top.map(p=>`<th title="${esc(pName(p.id))}">${esc(pName(p.id).slice(0,4))}</th>`).join("")}</tr></thead><tbody>${top.map(a=>`<tr><th style="text-align:left">${pwho(a.id)}</th>${top.map(b=>cell(a,b)).join("")}</tr>`).join("")}</tbody></table></div>
+    <div class="panel" style="margin-top:14px"><h3>Most one-sided matchups <span class="small muted">(8+ shared games)</span></h3><table><thead><tr><th>Player</th><th></th><th>Opponent</th><th class="r">Ahead</th><th class="r">Games</th></tr></thead><tbody>${pairs.slice(0,12).map(x=>`<tr><td>${pwho(x.a)}</td><td class="muted small">over</td><td>${pwho(x.b)}</td><td class="r num">${pct(x.r)}</td><td class="r num small muted">${x.g}G</td></tr>`).join("")}</tbody></table></div>`;
   } else if(t==="colors"){
     const ci={}, cnt={};
     for(const g of D.games) for(const r of g.results){ if(!inLeague(r.p)) continue; const c=normColors(S.decks[r.d]?.colors); const x=ci[c]||(ci[c]={g:0,w:0}); x.g++; if(r.place===1)x.w++; for(const l of (c||"C")){const y=cnt[l]||(cnt[l]={g:0,w:0});y.g++;if(r.place===1)y.w++} }
@@ -446,13 +471,13 @@ function renderStats(){
   } else if(t==="elo"){
     const rows=[...ps].sort((a,b)=>b.elo-a.elo);
     body=`<p class="lede">Every game counts as a set of one-on-one results: finishing ahead of someone is a win against them. Everyone starts at 1500; beating higher-rated players earns more. ELO always uses all games, whatever period is picked.</p>
-    <div class="panel tablewrap"><table><thead><tr><th>#</th><th>Player</th><th class="r">ELO</th><th class="r">Win %</th><th class="r">Games</th></tr></thead><tbody>${rows.map((p,i)=>`<tr><td class="rank">${i+1}</td><td>${plink(p.id)}</td><td class="r num">${Math.round(p.elo)}</td><td class="r num">${pct(p.rate)}</td><td class="r num">${p.games}</td></tr>`).join("")}</tbody></table></div>`;
+    <div class="panel tablewrap"><table><thead><tr><th>#</th><th>Player</th><th class="r">ELO</th><th class="r">Win %</th><th class="r">Games</th></tr></thead><tbody>${rows.map((p,i)=>`<tr><td class="rank">${i+1}</td><td>${pwho(p.id)}</td><td class="r num">${Math.round(p.elo)}</td><td class="r num">${pct(p.rate)}</td><td class="r num">${p.games}</td></tr>`).join("")}</tbody></table></div>`;
   } else if(t==="trends"){
     const rows=ps.map(p=>{const m=Object.entries(p.months).filter(([k,v])=>v.g>=3).sort((a,b)=>a[0]<b[0]?-1:1);if(m.length<2)return null;
       const xs=m.map((_,i)=>i),ys=m.map(([k,v])=>v.w/v.g),n=xs.length,mx=xs.reduce((a,b)=>a+b)/n,my=ys.reduce((a,b)=>a+b)/n;
       const slope=xs.reduce((s,x,i)=>s+(x-mx)*(ys[i]-my),0)/(xs.reduce((s,x)=>s+(x-mx)**2,0)||1);
       return {p,slope,first:m[0],last:m[m.length-1]}}).filter(Boolean).sort((a,b)=>b.slope-a.slope);
-    body=`<p class="lede">The slope of each player's monthly win rate (months with 3+ games). Positive means getting better.</p><div class="panel tablewrap"><table><thead><tr><th>Player</th><th class="r">Trend</th><th class="r hide-sm">First month</th><th class="r hide-sm">Latest month</th></tr></thead><tbody>${rows.map(x=>`<tr><td>${plink(x.p.id)}</td><td class="r num" style="color:${x.slope>0.005?"var(--good)":x.slope<-0.005?"var(--bad)":"inherit"}">${x.slope>=0?"+":""}${(x.slope*100).toFixed(1)}%/mo</td><td class="r num small hide-sm">${x.first[0]} · ${pct(x.first[1].w/x.first[1].g)}</td><td class="r num small hide-sm">${x.last[0]} · ${pct(x.last[1].w/x.last[1].g)}</td></tr>`).join("")}</tbody></table></div>`;
+    body=`<p class="lede">The slope of each player's monthly win rate (months with 3+ games). Positive means getting better.</p><div class="panel tablewrap"><table><thead><tr><th>Player</th><th class="r">Trend</th><th class="r hide-sm">First month</th><th class="r hide-sm">Latest month</th></tr></thead><tbody>${rows.map(x=>`<tr><td>${pwho(x.p.id)}</td><td class="r num" style="color:${x.slope>0.005?"var(--good)":x.slope<-0.005?"var(--bad)":"inherit"}">${x.slope>=0?"+":""}${(x.slope*100).toFixed(1)}%/mo</td><td class="r num small hide-sm">${x.first[0]} · ${pct(x.first[1].w/x.first[1].g)}</td><td class="r num small hide-sm">${x.last[0]} · ${pct(x.last[1].w/x.last[1].g)}</td></tr>`).join("")}</tbody></table></div>`;
   }
   return `<h2>Stats</h2><div class="subtabs" role="group" aria-label="Stats view">${tabs.map(([k,l])=>`<button data-stab="${k}" aria-pressed="${t===k}">${l}</button>`).join("")}</div>${body}`;
 }
@@ -466,7 +491,7 @@ function renderGames(){
   return `<h2>Games</h2><p class="lede">${gs.length} games${f?" with "+esc(pName(f)):""}. Newest first.</p>
   <div class="row" style="margin-bottom:12px"><select id="gfilter"><option value="">Everyone</option>${opts.map(([id,p])=>`<option value="${esc(id)}" ${f===id?"selected":""}>${esc(p.name)}</option>`).join("")}</select></div>
   <div class="panel">${shown.map(g=>`<div class="game"><div class="meta">#${g.num}<br>${g.date}${g.source&&g.source!=="sheet"?`<br><span class="chip">added here</span>`:""}</div>
-  <ol>${[...g.results].sort((a,b)=>a.place-b.place).map(r=>`<li><span class="place ${r.place===1?"p1":""}">${ord(r.place)}</span>${art(r.d)}${plink(r.p)} <span class="muted small">${pips(S.decks[r.d]?.colors)} ${esc(deckLabel(r.d))}</span></li>`).join("")}</ol>
+  <ol>${[...g.results].sort((a,b)=>a.place-b.place).map(r=>`<li><span class="place ${r.place===1?"p1":""}">${ord(r.place)}</span>${pwho(r.p)} <span class="dk muted small">${art(r.d)}${pips(S.decks[r.d]?.colors)} ${esc(deckLabel(r.d))}</span></li>`).join("")}</ol>
   ${S.canWrite?`<div></div><div class="row small"><button class="btn danger" data-delgame="${esc(g._id)}" style="padding:3px 8px;font-size:.75rem">Delete game</button></div>`:""}</div>`).join("")||'<div class="empty">No games in this view.</div>'}
   ${gs.length>shown.length?`<div class="row" style="justify-content:center;margin-top:10px"><button class="btn" id="moreGames">Show more</button></div>`:""}</div>`;
 }
@@ -495,12 +520,12 @@ function renderTrophies(){
   const cmd=new Set();for(const g of all)for(const r of g.results)cmd.add(S.decks[r.d]?.commander||r.d);
   return `<h2>Trophy room</h2><p class="lede">Titles change hands automatically as games are added. Uses the league and period picked above.</p>
   <div class="trophies">${t.map((x,i)=>`<a class="tcard${i<3?" top":""}" href="#player-${encodeURIComponent(x.p.id)}">${bgart(x.deck)}
-    <div class="tmedal" aria-hidden="true">${x.ico}</div>
+    <div class="tav">${pAv(x.p.id,"lg")}<span class="tbadge" aria-hidden="true">${x.ico}</span></div>
     <div class="tname">${esc(x.name)}</div>
-    <div class="twho">${art(x.p.bestDeck||x.p.topDeck,"av")}<span>${esc(pName(x.p.id))}</span></div>
+    <div class="twho"><span>${esc(pName(x.p.id))}</span></div>
     <div class="tval">${esc(x.v)}</div>
     <div class="tdesc">${esc(x.desc)}</div>
-    ${x.next?`<div class="tnext">Next: ${esc(pName(x.next.p.id))} · ${esc(x.next.v)}</div>`:""}</a>`).join("")}</div>
+    ${x.next?`<div class="tnext"><span class="who">${pAv(x.next.p.id,"sm")}<span>Next: ${esc(pName(x.next.p.id))} · ${esc(x.next.v)}</span></span></div>`:""}</a>`).join("")}</div>
   <div class="panel" style="margin-top:14px"><h3>Pod records</h3><div class="tiles">
   <div class="tile"><div class="k">Games</div><div class="v">${all.length}</div></div>
   <div class="tile"><div class="k">First game</div><div class="v" style="font-size:1rem">${all[0]?.date||"–"}</div></div>
