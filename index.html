@@ -154,7 +154,7 @@ tr:last-child td{border-bottom:0}
 .pav.sm{width:26px;height:26px;font-size:.66rem;box-shadow:0 0 0 1px var(--ring,var(--line))}
 .pav.lg{width:76px;height:76px;font-size:1.5rem}
 .pav.xl{width:96px;height:96px;font-size:1.9rem}
-.pav.hero{width:120px;height:120px;font-size:2.4rem;box-shadow:0 0 0 3px var(--bg),0 0 0 5px var(--ring,var(--accent)),0 12px 40px -10px rgba(0,0,0,.8)}
+.pav.hv{width:132px;height:132px;font-size:2.6rem;box-shadow:0 0 0 3px var(--bg),0 0 0 5px var(--ring,var(--accent)),0 12px 40px -10px rgba(0,0,0,.8)}
 .who{display:inline-flex;align-items:center;gap:8px;min-width:0;white-space:nowrap}
 .step .pav{margin:0 auto 6px;display:grid}
 .step.p1 .pav{--ring:var(--gold)} .step.p2 .pav{--ring:var(--silver)} .step.p3 .pav{--ring:var(--bronze)}
@@ -176,7 +176,7 @@ tbody tr:hover td{background:rgba(255,255,255,.025)}
 @media (max-width:560px){
   .podium{grid-template-columns:1fr 1fr 1fr;gap:6px}
   .step{padding:12px 6px} .step .nm{font-size:.9rem} .step .big{font-size:1.05rem}
-  .step .pav.xl,.step.p1 .pav.xl{width:64px;height:64px;font-size:1.3rem} .pav.hero{width:84px;height:84px;font-size:1.8rem} .hero h2{font-size:1.8rem}
+  .step .pav.xl,.step.p1 .pav.xl{width:64px;height:64px;font-size:1.3rem} .pav.hv{width:92px;height:92px;font-size:1.8rem} .hero h2{font-size:1.8rem}
   .hide-sm{display:none}
   .draft-row{grid-template-columns:3.4em minmax(0,1fr) auto}
   .draft-row .deckcell{grid-column:2 / -1}
@@ -241,7 +241,7 @@ const PIPHEX={W:"#f1e9c9",U:"#5b9be6",B:"#7a6c85",R:"#e8615a",G:"#45ad72"};
 const artGrad=c=>{c=normColors(c);const cs=c?c.split("").map(x=>PIPHEX[x]):["#a9a3a0"];return cs.length===1?`linear-gradient(135deg,${cs[0]}55,#111)`:`linear-gradient(135deg,${cs.map(x=>x+"66").join(",")})`};
 const artUrl=id=>{const d=S.decks[id];return d?`art/${artSlug(d.short)}.webp`:""};
 const art=(id,cls="")=>{const d=S.decks[id];if(!d)return "";return `<span class="art ${cls}" style="--c:${artGrad(d.colors)}"><img src="${artUrl(id)}" alt="" loading="lazy" onerror="this.remove()"></span>`};
-const AVATARS=new Set(["blanca","caballol","carlos","diame","eddy","gonzalo","halvin","ianfi","jorge-espinoza","jorge-kourie","jose","konstantinos","lasa","mak","migue","mike","nicolas","octaviano","panadero","sabino","samuel","wainer"]);
+const AVATARS=new Set(["blanca","caballol","carlos","carlos-n","diame","eddy","gonzalo","halvin","ianfi","jorge-espinoza","jorge-kourie","jose","kelmer","konstantinos","lasa","mak","migue","mike","nicolas","octaviano","panadero","sabino","samuel","wainer"]);
 const initials=n=>{const w=String(n||"?").replace(/[^\p{L}\p{N} ]/gu," ").trim().split(/\s+/).filter(Boolean);return ((w[0]||"?")[0]+(w.length>1?w[w.length-1][0]:(w[0]||"")[1]||"")).toUpperCase()};
 const hueOf=s=>{let h=0;for(const c of String(s))h=(h*31+c.charCodeAt(0))%360;return h};
 const pAv=(id,cls="")=>{const p=S.players[id];const lg=p&&!p.guest?p.league:"";
@@ -388,7 +388,7 @@ function renderPlayer(id){
   if(eh.length>1){const W=300,H=60,mn=Math.min(...eh),mx=Math.max(...eh),sy=v=>H-4-(v-mn)/(mx-mn||1)*(H-8);const pts=eh.map((v,i)=>`${(i/(eh.length-1)*W).toFixed(1)},${sy(v).toFixed(1)}`).join(" ");
     spark=`<svg viewBox="0 0 ${W} ${H}" width="100%" height="60" preserveAspectRatio="none" role="img" aria-label="ELO over time"><polyline points="${pts}" fill="none" stroke="var(--accent)" stroke-width="2" vector-effect="non-scaling-stroke"/><circle cx="${W}" cy="${sy(eh[eh.length-1]).toFixed(1)}" r="3" fill="var(--accent)"/></svg><div class="row small muted"><span>Low ${Math.round(mn)}</span><span class="spacer"></span><span>High ${Math.round(mx)}</span></div>`}
   return `<p class="small"><a class="link" href="#ranking">← Ranking</a></p>
-  <div class="hero">${bgart(p.topDeck)}<div class="herorow">${pAv(id,"hero")}<div><div class="row"><h2>${esc(info.name)}</h2>${ltag(id)}</div>
+  <div class="hero">${bgart(p.topDeck)}<div class="herorow">${pAv(id,"hv")}<div><div class="row"><h2>${esc(info.name)}</h2>${ltag(id)}</div>
   <p class="lede" style="margin:6px 0 0">${p.games} games${S.period==="all"?"":" in "+esc(S.period)} · ${owned.length} decks in their list</p>${p.topDeck?`<div class="sub2">Most played: ${esc(deckLabel(p.topDeck))}</div>`:""}</div></div></div>
   <div class="tiles">
     <div class="tile"><div class="k">Win rate</div><div class="v">${pct(p.rate)}</div></div>
