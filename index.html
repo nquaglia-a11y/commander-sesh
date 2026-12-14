@@ -81,6 +81,21 @@ a.link:hover{color:var(--accent);border-bottom-color:var(--accent)}
 .mu .who a{overflow:hidden;text-overflow:ellipsis;white-space:nowrap;min-width:0}
 .mupct{flex:none;width:4.2em;text-align:right}
 .mupct.good{color:var(--good)} .mupct.bad{color:var(--bad)}
+.mvwrap{container-type:inline-size}
+.movers{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin:0 0 12px}
+@container (max-width:400px){.movers{grid-template-columns:1fr}}
+.movers .mv{border-radius:8px;padding:8px 10px;border:1px solid;min-width:0}
+.movers .mv.up{border-color:color-mix(in srgb,var(--good) 45%,transparent);background:color-mix(in srgb,var(--good) 10%,transparent)}
+.movers .mv.down{border-color:color-mix(in srgb,var(--bad) 45%,transparent);background:color-mix(in srgb,var(--bad) 10%,transparent)}
+.movers .mv h4{margin:0 0 4px;font:700 .66rem var(--f-body);letter-spacing:.06em;text-transform:uppercase}
+.movers .mv.up h4{color:var(--good)} .movers .mv.down h4{color:var(--bad)}
+.movers ul{list-style:none;margin:0;padding:0;display:flex;flex-direction:column;gap:3px}
+.movers li{display:flex;align-items:center;gap:6px;font-size:.8rem;min-width:0}
+.movers li .nm{flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.movers li .ch{font:600 .72rem var(--f-num);white-space:nowrap}
+.movers .mv.up .ch{color:var(--good)} .movers .mv.down .ch{color:var(--bad)}
+.movers .none{font-size:.78rem;color:var(--muted)}
+.mvhead{font-size:.75rem;color:var(--muted);margin:0 0 6px}
 
 td.pc{max-width:0;width:60%}
 td.pc .who{display:flex;max-width:100%}
@@ -479,10 +494,26 @@ function renderStats(){
   if(t==="monthly"){
     const ms=monthsList(); if(!S.month||!ms.includes(S.month)) S.month=ms[0];
     const gm=D.games.filter(g=>g.date.startsWith(S.month||"x"));
-    const agg={}; for(const g of gm) for(const r of g.results){const a=agg[r.p]||(agg[r.p]={g:0,w:0});a.g++;if(r.place===1)a.w++}
+    const aggOf=games=>{const a0={};for(const g of games) for(const r of g.results){const a=a0[r.p]||(a0[r.p]={g:0,w:0});a.g++;if(r.place===1)a.w++}return a0};
+    const agg=aggOf(gm);
+    const boardOf=(ag,lg)=>Object.entries(ag).filter(([p])=>!S.players[p]?.guest&&(lg==="ALL"||S.players[p]?.league===lg)).map(([p,v])=>({p,...v,r:v.w/v.g})).sort((a,b)=>b.w-a.w||b.r-a.r||b.g-a.g);
+    // Movers: the league's latest game week (Mon-Sun) in this month, ranking before that week vs after it.
+    const wkStart=d=>{const x=new Date(d+"T12:00:00Z");x.setUTCDate(x.getUTCDate()-((x.getUTCDay()+6)%7));return x.toISOString().slice(0,10)};
+    const movers=lg=>{
+      const lgG=gm.filter(g=>g.results.some(r=>!S.players[r.p]?.guest&&S.players[r.p]?.league===lg)); if(!lgG.length) return "";
+      const wk=lgG.map(g=>wkStart(g.date)).sort().pop();
+      const inWk=lgG.filter(g=>wkStart(g.date)===wk);
+      const rk=b=>Object.fromEntries(b.map((x,i)=>[x.p,i+1]));
+      const before=rk(boardOf(aggOf(gm.filter(g=>wkStart(g.date)<wk)),lg)), after=rk(boardOf(agg,lg));
+      const ch=Object.keys(after).map(p=>({p,a:after[p],b:before[p]})).filter(x=>x.b!==x.a);
+      const up=ch.filter(x=>!x.b||x.a<x.b).sort((x,y)=>x.a-y.a), dn=ch.filter(x=>x.b&&x.a>x.b).sort((x,y)=>(x.b-x.a)-(y.b-y.a)||x.a-y.a);
+      const days=[...new Set(inWk.map(g=>g.date))].sort(), dl=days.map(d=>new Date(d+"T12:00:00").toLocaleDateString("en-GB",{weekday:"short",day:"numeric",month:"short"})).join(", ");
+      const li=(x,sym)=>`<li>${pAv(x.p,"sm")}<span class="nm">${esc(pName(x.p))}</span><span class="ch">${x.b?`${sym}${Math.abs(x.b-x.a)} · #${x.b}→#${x.a}`:`new · #${x.a}`}</span></li>`;
+      const box=(cls,title,arr,sym,emptyTxt)=>`<div class="mv ${cls}"><h4>${title}</h4>${arr.length?`<ul>${arr.map(x=>li(x,sym)).join("")}</ul>`:`<div class="none">${emptyTxt}</div>`}</div>`;
+      return `<p class="mvhead">Last game week · ${dl} · ${inWk.length} game${inWk.length===1?"":"s"}</p><div class="mvwrap"><div class="movers">${box("up","▲ Going up",up,"+","Nobody climbed")}${box("down","▼ Going down",dn,"−","Nobody dropped")}</div></div>`};
     const board=lg=>Object.entries(agg).filter(([p])=>!S.players[p]?.guest&&(lg==="ALL"||S.players[p]?.league===lg)).map(([p,v])=>({p,...v,r:v.w/v.g})).sort((a,b)=>b.w-a.w||b.r-a.r||b.g-a.g);
     const mvp=list=>list.find(x=>x.g>=3);
-    const tbl=(lg,label)=>{const b=board(lg),m=mvp(b);return `<div class="panel"><h3>${label}</h3>${m?`<p class="small">MVP: <strong>${esc(pName(m.p))}</strong> · ${m.w}W · ${pct(m.r)} · ${m.g}G</p>`:""}<table><thead><tr><th>#</th><th>Player</th><th class="r">Wins</th><th class="r">Games</th><th class="r">Win %</th></tr></thead><tbody>${b.map((x,i)=>`<tr><td class="rank">${i+1}</td><td class="pc">${pwho(x.p)}</td><td class="r num">${x.w}W</td><td class="r num">${x.g}G</td><td class="r num">${pct(x.r)}</td></tr>`).join("")||'<tr><td class="muted">No games.</td></tr>'}</tbody></table></div>`};
+    const tbl=(lg,label)=>{const b=board(lg),m=mvp(b);return `<div class="panel"><h3>${label}</h3>${m?`<p class="small">MVP: <strong>${esc(pName(m.p))}</strong> · ${m.w}W · ${pct(m.r)} · ${m.g}G</p>`:""}${movers(lg)}<table><thead><tr><th>#</th><th>Player</th><th class="r">Wins</th><th class="r">Games</th><th class="r">Win %</th></tr></thead><tbody>${b.map((x,i)=>`<tr><td class="rank">${i+1}</td><td class="pc">${pwho(x.p)}</td><td class="r num">${x.w}W</td><td class="r num">${x.g}G</td><td class="r num">${pct(x.r)}</td></tr>`).join("")||'<tr><td class="muted">No games.</td></tr>'}</tbody></table></div>`};
     // MVP history
     const hist=[...new Set(D.all.map(g=>g.date.slice(0,7)))].sort().reverse().map(m=>{const a={};for(const g of D.all.filter(g=>g.date.startsWith(m)))for(const r of g.results){if(S.players[r.p]?.guest||!inLeague(r.p))continue;const x=a[r.p]||(a[r.p]={g:0,w:0});x.g++;if(r.place===1)x.w++}const b=Object.entries(a).map(([p,v])=>({p,...v,r:v.w/v.g})).filter(x=>x.g>=3).sort((x,y)=>y.w-x.w||y.r-x.r)[0];return {m,b}}).filter(x=>x.b);
     body=`<div class="row" style="margin-bottom:12px"><label class="small muted">Month <select id="month">${ms.map(m=>`<option ${m===S.month?"selected":""}>${m}</option>`).join("")}</select></label><span class="small muted">${gm.length} games</span></div>
