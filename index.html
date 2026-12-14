@@ -82,6 +82,17 @@ a.link:hover{color:var(--accent);border-bottom-color:var(--accent)}
 .mupct{flex:none;width:4.2em;text-align:right}
 .mupct.good{color:var(--good)} .mupct.bad{color:var(--bad)}
 .mvwrap{container-type:inline-size}
+.mtop{display:flex;flex-wrap:wrap;gap:12px;align-items:flex-end;justify-content:space-between;margin:0 0 10px}
+.mtitle{font:700 clamp(1.8rem,4vw,2.6rem)/1.05 var(--f-display);text-transform:uppercase;margin:0 0 6px}
+.mstats{display:flex;flex-wrap:wrap;gap:6px 16px;font-size:.9rem;color:var(--muted)}
+.mstats b{color:var(--fg);font:700 1.05rem var(--f-num)}
+.mstats .lgc.DR b{color:var(--dr)} .mstats .lgc.MX b{color:var(--mx)}
+.mpanel{padding:16px 18px}
+.mhead{display:flex;flex-wrap:wrap;gap:6px 14px;align-items:baseline;justify-content:space-between;margin:0 0 4px}
+.mhead h3{margin:0;font-size:1.3rem}
+.mfacts{display:flex;gap:12px;font-size:.82rem;color:var(--muted)} .mfacts b{font:700 .95rem var(--f-num);color:var(--fg)}
+.mvpline{margin:0 0 10px}
+.gp{display:flex;align-items:center;gap:8px} .gp .num{width:1.8em;text-align:right} .gp .bar{flex:1;max-width:120px;min-width:30px}
 .movers{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin:0 0 12px}
 @container (max-width:400px){.movers{grid-template-columns:1fr}}
 .movers .mv{border-radius:8px;padding:8px 10px;border:1px solid;min-width:0}
@@ -513,12 +524,13 @@ function renderStats(){
       return `<p class="mvhead">Last game week · ${dl} · ${inWk.length} game${inWk.length===1?"":"s"}</p><div class="mvwrap"><div class="movers">${box("up","▲ Going up",up,"+","Nobody climbed")}${box("down","▼ Going down",dn,"−","Nobody dropped")}</div></div>`};
     const board=lg=>Object.entries(agg).filter(([p])=>!S.players[p]?.guest&&(lg==="ALL"||S.players[p]?.league===lg)).map(([p,v])=>({p,...v,r:v.w/v.g})).sort((a,b)=>b.w-a.w||b.r-a.r||b.g-a.g);
     const mvp=list=>list.find(x=>x.g>=3);
-    const tbl=(lg,label)=>{const b=board(lg),m=mvp(b);return `<div class="panel"><h3>${label}</h3>${m?`<p class="small">MVP: <strong>${esc(pName(m.p))}</strong> · ${m.w}W · ${pct(m.r)} · ${m.g}G</p>`:""}${movers(lg)}<table><thead><tr><th>#</th><th>Player</th><th class="r">Wins</th><th class="r">Games</th><th class="r">Win %</th></tr></thead><tbody>${b.map((x,i)=>`<tr><td class="rank">${i+1}</td><td class="pc">${pwho(x.p)}</td><td class="r num">${x.w}W</td><td class="r num">${x.g}G</td><td class="r num">${pct(x.r)}</td></tr>`).join("")||'<tr><td class="muted">No games.</td></tr>'}</tbody></table></div>`};
-    // MVP history
-    const hist=[...new Set(D.all.map(g=>g.date.slice(0,7)))].sort().reverse().map(m=>{const a={};for(const g of D.all.filter(g=>g.date.startsWith(m)))for(const r of g.results){if(S.players[r.p]?.guest||!inLeague(r.p))continue;const x=a[r.p]||(a[r.p]={g:0,w:0});x.g++;if(r.place===1)x.w++}const b=Object.entries(a).map(([p,v])=>({p,...v,r:v.w/v.g})).filter(x=>x.g>=3).sort((x,y)=>y.w-x.w||y.r-x.r)[0];return {m,b}}).filter(x=>x.b);
-    body=`<div class="row" style="margin-bottom:12px"><label class="small muted">Month <select id="month">${ms.map(m=>`<option ${m===S.month?"selected":""}>${m}</option>`).join("")}</select></label><span class="small muted">${gm.length} games</span></div>
-    <div class="grid g2">${S.league==="ALL"?tbl("DR","DR league")+tbl("MX","MX league"):tbl(S.league,S.league+" league")}
-    <div class="panel"><h3>MVP history <span class="small muted">(most wins, 3+ games)</span></h3><table><thead><tr><th>Month</th><th>Player</th><th class="r">Wins</th><th class="r">Win %</th></tr></thead><tbody>${hist.map(x=>`<tr><td class="num small">${x.m}</td><td class="pc">${pwho(x.b.p)}</td><td class="r num">${x.b.w}W</td><td class="r num">${pct(x.b.r)}</td></tr>`).join("")}</tbody></table></div></div>`;
+    const lgGames=lg=>gm.filter(g=>g.results.some(r=>!S.players[r.p]?.guest&&S.players[r.p]?.league===lg));
+    const tbl=(lg,label)=>{const b=board(lg),m=mvp(b),n=lgGames(lg).length,mx=Math.max(1,...b.map(x=>x.g));return `<div class="panel mpanel"><div class="mhead"><h3>${label}</h3><div class="mfacts"><span><b>${n}</b> game${n===1?"":"s"}</span><span><b>${b.length}</b> player${b.length===1?"":"s"}</span></div></div>${m?`<p class="small mvpline">MVP so far: <strong>${esc(pName(m.p))}</strong> · ${m.w}W from ${m.g} games · ${pct(m.r)}</p>`:""}${movers(lg)}<table><thead><tr><th>#</th><th>Player</th><th class="r">Wins</th><th>Games played</th><th class="r">Win %</th></tr></thead><tbody>${b.map((x,i)=>`<tr><td class="rank">${i+1}</td><td class="pc">${pwho(x.p)}</td><td class="r num">${x.w}W</td><td><div class="gp"><span class="num">${x.g}</span><div class="bar"><span style="width:${(x.g/mx*100).toFixed(0)}%"></span></div></div></td><td class="r num">${pct(x.r)}</td></tr>`).join("")||'<tr><td class="muted" colspan="5">No games for this league this month.</td></tr>'}</tbody></table></div>`};
+    const mLabel=new Date(S.month+"-15T12:00:00").toLocaleDateString("en-GB",{month:"long",year:"numeric"});
+    const nPlayers=new Set(gm.flatMap(g=>g.results.map(r=>r.p))).size, nDR=lgGames("DR").length, nMX=lgGames("MX").length;
+    body=`<div class="mtop"><div><div class="mtitle">${esc(mLabel)}</div><div class="mstats"><span><b>${gm.length}</b> game${gm.length===1?"":"s"} entered</span><span class="lgc DR"><b>${nDR}</b> DR</span><span class="lgc MX"><b>${nMX}</b> MX</span><span><b>${nPlayers}</b> players took part</span></div></div><label class="small muted">Month <select id="month">${ms.map(m=>`<option ${m===S.month?"selected":""}>${m}</option>`).join("")}</select></label></div>
+    <p class="lede">Each league is ranked by wins this month, then win %. <b>Games played</b> is how many games each player sat down for this month; the bar compares it with the busiest player. Guests count in the game totals but are not ranked. MVP needs 3+ games.</p>
+    <div class="grid ${S.league==="ALL"?"g2":""}">${S.league==="ALL"?tbl("DR","DR league")+tbl("MX","MX league"):tbl(S.league,S.league+" league")}</div>`;
   } else if(t==="records"){
     const by=(f,n=10)=>[...ps].sort(f).slice(0,n);
     const list=(arr,val)=>`<table><tbody>${arr.map((p,i)=>`<tr><td class="rank">${i+1}</td><td class="pc">${pwho(p.id)}</td><td class="r num">${val(p)}</td></tr>`).join("")}</tbody></table>`;
